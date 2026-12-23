@@ -219,6 +219,14 @@
       if (isWild(c, wildRank)) wilds.push(c);
       else { (pools[c.rank] = pools[c.rank] || []).push(c); }
     });
+    var needCount = {};
+    needed.forEach(function (rank) { needCount[rank] = (needCount[rank] || 0) + 1; });
+    var feasible = true;
+    Object.keys(needCount).forEach(function (key) {
+      if ((pools[key] ? pools[key].length : 0) + wilds.length < needCount[key]) feasible = false;
+    });
+    if (!feasible) return null;
+    /* 同点数/同癞子的牌在牌型判断上完全等价，每层只需尝试一张，避免回溯指数爆炸。 */
     var result = [], used = {};
 
     function bt(i, wildUsed) {
@@ -230,6 +238,7 @@
         used[c.id] = true; result.push(c);
         if (bt(i + 1, wildUsed)) return true;
         result.pop(); delete used[c.id];
+        break;
       }
       for (var w = wildUsed; w < wilds.length; w++) {
         var wc = wilds[w];
@@ -237,6 +246,7 @@
         used[wc.id] = true; result.push(wc);
         if (bt(i + 1, w + 1)) return true;
         result.pop(); delete used[wc.id];
+        break;
       }
       return false;
     }

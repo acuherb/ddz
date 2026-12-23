@@ -5,10 +5,11 @@
   var ctx = null, master = null, sfxGain = null, musicGain = null;
   var musicSource = null, musicBuffer = null;
   var musicPlayer = null, resultPlayer = null;
-  var voiceCache = {}, voicePlayer = null;
+  var voiceCache = {}, voicePlayer = null, voiceToken = 0;
+  var voiceQueue = [], voicePlaying = false, voicePumpTimer = null;
+  var VOICE_QUEUE_MAX = 3;
   var useFiles = true;
   var enabled = { music: true, sfx: true, voice: true };
-  var lastVoice = 0;
 
   function init() {
     if (ctx) return ctx;
@@ -133,25 +134,76 @@
     if (fn) try { fn(); } catch (e) {}
   }
 
-  function browserSpeak(text, gender) {
-    if (!enabled.voice || !text || !global.speechSynthesis) return;
+  function speakNow(text, gender, onDone) {
+    var done = false;
+    function finish() { if (!done) { done = true; onDone(); } }
+    if (!enabled.voice || !text || !global.speechSynthesis) { finish(); return; }
     try {
+      var voices = global.speechSynthesis.getVoices() || [];
+      var zh = null;
+      for (var i = 0; i < voices.length; i++) {
+        if (/^zh/i.test(voices[i].lang || '')) { zh = voices[i]; break; }
+      }
+      /* 无中文语音包时不朗读，避免英文语音引擎快速念中文产生怪声。 */
+      if (voices.length && !zh) { finish(); return; }
       var u = new SpeechSynthesisUtterance(text);
       u.lang = 'zh-CN';
-      u.rate = 1.18;
+      if (zh) u.voice = zh;
+      u.rate = 1.12;
       u.volume = 0.92;
       u.pitch = gender === 'female' ? 1.35 : (gender === 'male' ? 0.9 : 1.05);
-      var t = Date.now();
-      if (t - lastVoice < 250) return;
-      lastVoice = t;
+      u.onend = finish;
+      u.onerror = finish;
       global.speechSynthesis.cancel();
       global.speechSynthesis.speak(u);
-    } catch (e) {}
+      setTimeout(finish, 2600);
+    } catch (e) { finish(); }
   }
 
-  function say(text, gender) { browserSpeak(text, gender); }
+  function voiceBusy() { return voicePlaying || voiceQueue.length > 0; }
+
+  function pumpVoice() {
+    if (voicePlaying || !voiceQueue.length || !enabled.voice) return;
+    clearTimeout(voicePumpTimer);
+    var item = voiceQueue.shift();
+    var token = ++voiceToken;
+    voicePlaying = true;
+    function finish() {
+      if (token !== voiceToken) return;
+      voicePlaying = false;
+      voicePlayer = null;
+      voicePumpTimer = setTimeout(pumpVoice, 90);
+    }
+    if (item.kind === 'say') { speakNow(item.text, item.gender, finish); return; }
+    var a = item.a;
+    voicePlayer = a;
+    a.onended = finish;
+    a.onerror = function () {
+      if (token !== voiceToken) return;
+      voicePlayer = null;
+      speakNow(item.fallbackText || item.key, item.gender, finish);
+    };
+    try {
+      a.currentTime = 0;
+      var p = a.play();
+      if (p && p.catch) p.catch(a.onerror);
+    } catch (e) { a.onerror(); }
+  }
+
+  function enqueueVoice(item) {
+    if (!enabled.voice) return;
+    if (voiceQueue.length >= VOICE_QUEUE_MAX) voiceQueue.shift();
+    voiceQueue.push(item);
+    pumpVoice();
+  }
+
+  function say(text, gender) { enqueueVoice({ kind: 'say', text: text, gender: gender }); }
 
   function stopVoice() {
+    voiceToken++;
+    voiceQueue = [];
+    voicePlaying = false;
+    clearTimeout(voicePumpTimer);
     if (voicePlayer) {
       try { voicePlayer.pause(); voicePlayer.currentTime = 0; } catch (e) {}
       voicePlayer = null;
@@ -170,22 +222,7 @@
       a.volume = 0.92;
       voiceCache[src] = a;
     }
-    stopVoice();
-    voicePlayer = a;
-    var done = false;
-    function fallback() {
-      if (done) return;
-      done = true;
-      voicePlayer = null;
-      browserSpeak(fallbackText || key, gender);
-    }
-    a.onended = function () { if (voicePlayer === a) voicePlayer = null; };
-    a.onerror = fallback;
-    try {
-      a.currentTime = 0;
-      var p = a.play();
-      if (p && p.catch) p.catch(fallback);
-    } catch (e) { fallback(); }
+    enqueueVoice({ kind: 'key', a: a, key: key, fallbackText: fallbackText, gender: gender });
   }
 
   /* ---------- 程序生成的循环背景音乐 ---------- */
@@ -285,6 +322,7 @@
   }
 
   function result(win) {
+    stopVoice();
     stopMusic();
     var resumed = false;
     function resumeMusic() {
@@ -329,7 +367,7 @@
 
   global.DDZAudio = {
     init: init, resume: resume, sfx: sfx, say: say, sayKey: sayKey,
-    playMusic: playMusic, stopMusic: stopMusic, result: result,
+    playMusic: playMusic, stopMusic: stopMusic, stopVoice: stopVoice, voiceBusy: voiceBusy, result: result,
     setEnabled: setEnabled, isEnabled: isEnabled, anyEnabled: anyEnabled, setAll: setAll
   };
 })(window);

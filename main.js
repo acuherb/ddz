@@ -7,6 +7,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var STORE_KEY = 'ddz_web_profile_v1';
   var AVATARS = ['😀', '🦊', '🐱', '🐶', '🐼', '🐯'];
+  var EMOJIS = ['😀', '😎', '😂', '😤', '😭', '👍', '👏', '🔥', '💪', '🎉'];
+  var AI_STATS = {};
 
   var profile = loadProfile();
   var game = null;
@@ -154,6 +156,7 @@
 
   function showLobby() {
     clearTimeout(aiTimer);
+    A.stopVoice();
     clearMoods();
     autoPlay = false;
     updateAutoUI();
@@ -164,7 +167,9 @@
   }
 
   function startGame(mode) {
+    maybeRotateTip();
     A.resume();
+    A.stopVoice();
     A.playMusic();
     A.sfx('click');
     var overlay = document.createElement('div');
@@ -177,6 +182,7 @@
       $('game').hidden = false;
       $('table').className = 'table mode-' + mode;
       selected = {}; hintIds = {};
+      $('emojiBar').hidden = true;
       clearMoods();
       autoPlay = false;
       updateAutoUI();
@@ -215,7 +221,7 @@
       var bubble = st.text ? '<div class="bubble' + (st.hot ? ' hot' : '') + '">' + st.text + '</div>' : '';
       var backs = '<div style="display:flex;gap:2px">' +
         '<div class="card-back-mini"></div><div class="card-back-mini"></div><div class="card-back-mini"></div></div>';
-      html += '<div class="seat ' + seatClass(p.seat) + active + '">' +
+      html += '<div class="seat ' + seatClass(p.seat) + active + '" data-seat="' + p.seat + '">' +
         '<div class="avatar">' +
         '<img class="character-img mood-' + st.mood + '" src="' + characterSrc(p.seat, p.role) + '" alt="">' +
         (p.role === 'landlord' ? '<span class="crown">👑</span>' : '') + bubble + '</div>' +
@@ -297,11 +303,19 @@
     clearTimeout(aiTimer);
     if (!game || game.phase === 'over') return;
     if (!game.players[game.current].isAI && !(autoPlay && game.current === 0)) return;
-    aiTimer = setTimeout(function () {
+    var waited = 0;
+    function run() {
       if (!game || game.phase === 'over') return;
+      /* 等语音播完再走下一步，避免抢话打断；上限兜底防止异常卡住对局。 */
+      if (A.voiceBusy() && waited < 2200) {
+        waited += 120;
+        aiTimer = setTimeout(run, 120);
+        return;
+      }
       game.stepAI();
       render();
-    }, 620);
+    }
+    aiTimer = setTimeout(run, 620);
   }
 
   function onGameEvent(type, data) {
@@ -337,9 +351,7 @@
       var left = game.players[data.seat].count;
       if (left === 1 || left === 2) {
         A.sfx('warn');
-        (function (seat, n) {
-          setTimeout(function () { A.sayKey('warn_' + n, genderOf(seat), '我只剩' + n + '张牌了'); }, 850);
-        })(data.seat, left);
+        A.sayKey('warn_' + left, genderOf(data.seat), '我只剩' + left + '张牌了');
       }
     }
     if (type === 'pass') {
@@ -387,13 +399,75 @@
   function openModal(id) { $(id).hidden = false; A.sfx('click'); }
   function closeModal(id) { $(id).hidden = true; A.sfx('click'); }
 
+  function aiStats(name) {
+    if (!AI_STATS[name]) {
+      var g = 12 + Math.floor(Math.random() * 40);
+      AI_STATS[name] = { games: g, wins: Math.round(g * 0.5) };
+    }
+    return AI_STATS[name];
+  }
+
   function renderAvatarPick() {
     $('avatarPick').innerHTML = AVATARS.map(function (a) {
       return '<button type="button" data-avatar="' + a + '" class="' + (a === profile.avatar ? 'on' : '') + '">' + a + '</button>';
     }).join('');
   }
 
+  function maybeRotateTip() {
+    var phone = Math.min(window.innerWidth, window.innerHeight) < 600;
+    var portrait = window.innerHeight > window.innerWidth;
+    if (phone && portrait && !sessionStorage.getItem('ddz_no_rotate')) $('rotateTip').hidden = false;
+  }
+
+  function emojiBarHTML() {
+    return EMOJIS.map(function (e) { return '<button type="button" data-emoji="' + e + '">' + e + '</button>'; }).join('');
+  }
+
+  function openSeatCard(seat) {
+    var p = game.players[seat];
+    if (!p) return;
+    var s = aiStats(p.name);
+    $('cardName').textContent = p.name;
+    var roleTxt = p.role === 'landlord' ? '地主' : (p.role === 'farmer' ? '农民' : '待定');
+    var rate = Math.round(s.wins / s.games * 100);
+    $('cardBody').innerHTML =
+      '<div class="card-avatar">' + p.avatar + '</div><div>身份：' + roleTxt + ' · 牌友</div>' +
+      '<div class="card-stats"><div><b>' + s.games + '</b><span>总场次</span></div>' +
+      '<div><b>' + rate + '%</b><span>胜率</span></div></div>';
+    openModal('cardModal');
+  }
+
+  function shareResult() {
+    if (!game || !game.result) return;
+    var r = game.result, c = document.createElement('canvas');
+    c.width = 720; c.height = 900;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 900);
+    grad.addColorStop(0, '#1b7343'); grad.addColorStop(1, '#082d1b');
+    g.fillStyle = grad; g.fillRect(0, 0, 720, 900);
+    g.textAlign = 'center'; g.fillStyle = '#f5d67b';
+    g.font = 'bold 72px sans-serif'; g.fillText(r.iWin ? '胜 利' : '失 败', 360, 180);
+    g.fillStyle = '#f7f2e4'; g.font = '30px sans-serif';
+    g.fillText(R.MODE_NAMES[game.mode] + ' · 倍数 ×' + r.multiplier, 360, 260);
+    g.fillText('金币 ' + (r.deltas[0] >= 0 ? '+' : '') + r.deltas[0], 360, 320);
+    g.fillStyle = '#a9c3b3'; g.font = '24px sans-serif';
+    g.fillText('斗地主 Web 版 · 战绩分享', 360, 840);
+    var a = document.createElement('a');
+    a.download = 'ddz-result.png'; a.href = c.toDataURL('image/png');
+    a.click(); toast('战绩图已生成');
+  }
+
   document.addEventListener('click', function (e) {
+    var seatEl = e.target.closest('[data-seat]');
+    if (seatEl && game) { openSeatCard(Number(seatEl.dataset.seat)); return; }
+
+    var emoji = e.target.closest('[data-emoji]');
+    if (emoji && game) {
+      setMood(0, 'play', emoji.dataset.emoji, false, '');
+      $('emojiBar').hidden = true;
+      return;
+    }
+
     var start = e.target.closest('[data-start]');
     if (start) { startGame(start.dataset.start); return; }
 
@@ -495,6 +569,24 @@
     if (id === 'btnPass') { doPass(); return; }
     if (id === 'btnAgain') { closeModal('resultModal'); startGame(game ? game.mode : 'classic'); return; }
     if (id === 'btnBackLobby') { closeModal('resultModal'); showLobby(); return; }
+    if (id === 'btnShare') { shareResult(); return; }
+    if (id === 'btnEmoji' && game) {
+      var bar = $('emojiBar');
+      bar.hidden = !bar.hidden;
+      if (!bar.hidden) bar.innerHTML = emojiBarHTML();
+      A.sfx('click'); return;
+    }
+    if (id === 'btnLandscape') {
+      $('rotateTip').hidden = true;
+      if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+      if (window.screen && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {});
+      return;
+    }
+    if (id === 'btnStayPortrait') {
+      $('rotateTip').hidden = true;
+      sessionStorage.setItem('ddz_no_rotate', '1');
+      return;
+    }
   });
 
   $('rulesBody').innerHTML =

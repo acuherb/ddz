@@ -134,6 +134,7 @@
             <button class="icon-btn auto-btn" id="btnAuto" type="button" title="托管">🤖 托管</button>
             <button class="icon-btn" id="btnRules" type="button" title="玩法说明">?</button>
             <button class="icon-btn" id="btnSoundTable" type="button" title="声音">🔊</button>
+            <button class="icon-btn" id="btnEmoji" type="button" title="表情">😊</button>
             <button class="icon-btn" id="btnLeave" type="button" title="返回大厅">✕</button>
           </div>
         </div>
@@ -145,6 +146,7 @@
         <div class="play-area" id="playArea"></div>
 
         <div class="table-message" id="tableMessage"></div>
+        <div class="emoji-bar" id="emojiBar" hidden></div>
 
         <div class="action-bar" id="bidBar" hidden>
           <span class="action-label">叫分：</span>
@@ -177,6 +179,7 @@
     <div class="result-detail" id="resultDetail"></div>
     <div class="result-actions">
       <button class="btn btn-gold" id="btnAgain">再来一局</button>
+      <button class="btn btn-ghost" id="btnShare">分享战绩图</button>
       <button class="btn btn-ghost" id="btnBackLobby">返回大厅</button>
     </div>
   </div>
@@ -214,6 +217,21 @@
     <div class="modal-head"><h2>玩法说明</h2><button class="icon-btn" data-close="rulesModal">✕</button></div>
     <div class="rules-body" id="rulesBody"></div>
     <div class="modal-actions"><button class="btn btn-gold" data-close="rulesModal">知道了</button></div>
+  </div>
+</div>
+
+<div class="modal" id="cardModal" hidden>
+  <div class="modal-card card-modal">
+    <div class="modal-head"><h2 id="cardName">牌友</h2><button class="icon-btn" data-close="cardModal">✕</button></div>
+    <div class="card-mod-body" id="cardBody"></div>
+    <div class="modal-actions"><button class="btn btn-ghost" data-close="cardModal">关闭</button></div>
+  </div>
+</div>
+
+<div class="rotate-tip" id="rotateTip" hidden>
+  <div class="rotate-box"><div class="rotate-icon">📱</div><p>横屏玩更爽，牌桌更舒展</p>
+    <button class="btn btn-gold" id="btnLandscape">切换横屏全屏</button>
+    <button class="btn btn-ghost" id="btnStayPortrait">继续竖屏</button>
   </div>
 </div>
 
