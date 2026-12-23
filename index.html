@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e4527">
+<title>斗地主 · 网页版</title>
+<meta name="description" content="打开浏览器就能玩的斗地主，支持经典、癞子与两副牌，游客即玩，两位电脑牌友陪练。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e4527'/%3E%3Ctext x='32' y='46' font-size='42' text-anchor='middle' fill='%23f5d67b'%3E%E2%99%A0%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <button class="brand" id="btnHome" type="button" aria-label="返回大厅">
+      <span class="brand-mark">♠</span>
+      <span class="brand-text">斗地主 <small>Web 版</small></span>
+    </button>
+    <div class="topbar-right">
+      <button class="pill" id="btnSound" type="button" title="切换声音">🔊 <span>音效开</span></button>
+      <button class="pill" id="btnProfile" type="button">👤 <span id="coinTop">0</span> 金币</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ══════════════ 大厅 ══════════════ -->
+    <section id="lobby" class="lobby">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">♠ 三人斗地主 · 打开即玩</div>
+          <h1>来一局<span>在线斗地主</span></h1>
+          <p>无需注册，打开浏览器就能免费玩。经典、癞子、两副牌三种玩法，和两位电脑牌友练手，赢了还能攒金币。</p>
+          <div class="hero-actions">
+            <button class="btn btn-gold btn-lg" data-start="classic">快速开局</button>
+            <button class="btn btn-ghost btn-lg" data-start="classic" data-practice="1">单人练习</button>
+          </div>
+          <div class="hero-tip"><span class="dot"></span> 本地运行 · 战绩保存在当前浏览器</div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="card-fan fan-a">
+            <span class="cf-corner"><b>A</b><i>♠</i></span>
+            <span class="cf-center">♠</span>
+            <span class="cf-corner cf-bottom"><b>A</b><i>♠</i></span>
+          </div>
+          <div class="card-fan fan-b red">
+            <span class="cf-corner"><b>K</b><i>♥</i></span>
+            <span class="cf-center">♥</span>
+            <span class="cf-corner cf-bottom"><b>K</b><i>♥</i></span>
+          </div>
+          <div class="card-fan fan-c red">
+            <span class="cf-corner"><b>2</b><i>♦</i></span>
+            <span class="cf-center">♦</span>
+            <span class="cf-corner cf-bottom"><b>2</b><i>♦</i></span>
+          </div>
+          <div class="card-fan fan-d">
+            <span class="cf-corner"><b>Q</b><i>♣</i></span>
+            <span class="cf-center">♣</span>
+            <span class="cf-corner cf-bottom"><b>Q</b><i>♣</i></span>
+          </div>
+          <div class="hero-joker">JOKER</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div>
+          <h2>玩法模式</h2>
+          <p>经典竞技与新玩法一键直达，单人练手或约好友开局</p>
+        </div>
+      </div>
+      <div class="mode-grid">
+        <article class="mode-card" data-mode="classic">
+          <div class="mode-icon">♠</div>
+          <div class="mode-tag">经典</div>
+          <h3>经典竞技</h3>
+          <p class="mode-meta">3人 · 1副牌 · 17+3</p>
+          <p class="mode-desc">标准三人斗地主规则，叫分定地主，农民合作对抗地主。</p>
+          <div class="mode-actions">
+            <button class="btn btn-gold" data-start="classic">快速开局</button>
+            <button class="btn btn-ghost" data-start="classic" data-practice="1">单人练习</button>
+          </div>
+        </article>
+        <article class="mode-card mode-new" data-mode="laizi">
+          <div class="mode-icon">♥</div>
+          <div class="mode-tag">新玩法</div>
+          <h3>癞子玩法</h3>
+          <p class="mode-meta">3人 · 1副牌 · 随机癞子</p>
+          <p class="mode-desc">定地主后翻出万能癞子，可替代任意普通牌。软炸、硬炸、纯癞子炸比大小。</p>
+          <div class="mode-actions">
+            <button class="btn btn-gold" data-start="laizi">快速开局</button>
+            <button class="btn btn-ghost" data-start="laizi" data-practice="1">单人练习</button>
+          </div>
+        </article>
+        <article class="mode-card mode-new" data-mode="two">
+          <div class="mode-icon">♣</div>
+          <div class="mode-tag">新玩法</div>
+          <h3>两副牌</h3>
+          <p class="mode-meta">4人 · 2副牌 · 25+8</p>
+          <p class="mode-desc">108 张牌，1 地主对 3 农民。支持三带对与飞机带对，4~8 炸按张数比大小。</p>
+          <div class="mode-actions">
+            <button class="btn btn-gold" data-start="two">快速开局</button>
+            <button class="btn btn-ghost" data-start="two" data-practice="1">单人练习</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="lobby-columns">
+        <section class="panel">
+          <div class="panel-head"><h2>我的战绩</h2><button class="text-btn" id="btnResetStats">重置</button></div>
+          <div class="stats-grid" id="lobbyStats"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>第一次玩？</h2></div>
+          <div class="faq">
+            <details open><summary>一局斗地主怎么玩？</summary><p>三位玩家先叫分决定地主，其余是农民。地主先出，最先出完手牌的一方获胜。</p></details>
+            <details><summary>癞子怎么变牌？</summary><p>定地主后从底牌中翻出一个点数作为癞子，它能替代任意普通牌，但不能代替大小王。</p></details>
+            <details><summary>两副牌的炸弹怎么比？</summary><p>先比张数再比点数：4 炸 &lt; 5 炸 &lt; 6 炸 &lt; 7 炸 &lt; 8 炸 &lt; 四王天王炸。</p></details>
+          </div>
+        </section>
+      </div>
+      <p class="footer-note">本站为独立实现的网页斗地主练习版，与任何商业手游无关联。</p>
+    </section>
+
+    <!-- ══════════════ 牌桌 ══════════════ -->
+    <section id="game" class="game" hidden>
+      <div class="table" id="table">
+        <div class="table-top">
+          <div class="room-info">
+            <span id="roomTitle">经典场</span>
+            <span class="sep">—</span>
+            <span>底分 <b id="roomBase">100</b></span>
+            <span class="chip">倍数 <b id="roomMulti">1</b></span>
+          </div>
+          <div class="table-tools">
+            <button class="icon-btn auto-btn" id="btnAuto" type="button" title="托管">🤖 托管</button>
+            <button class="icon-btn" id="btnRules" type="button" title="玩法说明">?</button>
+            <button class="icon-btn" id="btnSoundTable" type="button" title="声音">🔊</button>
+            <button class="icon-btn" id="btnLeave" type="button" title="返回大厅">✕</button>
+          </div>
+        </div>
+
+        <div class="bottom-cards" id="bottomCards" aria-label="底牌"></div>
+
+        <div class="seats" id="seats"></div>
+
+        <div class="play-area" id="playArea"></div>
+
+        <div class="table-message" id="tableMessage"></div>
+
+        <div class="action-bar" id="bidBar" hidden>
+          <span class="action-label">叫分：</span>
+          <button class="btn btn-ghost" data-bid="0">不叫</button>
+          <button class="btn btn-ghost" data-bid="1">1 分</button>
+          <button class="btn btn-ghost" data-bid="2">2 分</button>
+          <button class="btn btn-gold" data-bid="3">3 分</button>
+        </div>
+        <div class="action-bar" id="playBar" hidden>
+          <button class="btn btn-ghost" id="btnPass">不出</button>
+          <button class="btn btn-ghost" id="btnHint">提示</button>
+          <button class="btn btn-ghost" id="btnClear">重选</button>
+          <button class="btn btn-gold" id="btnPlay">出牌</button>
+        </div>
+
+        <div class="my-hand-wrap">
+          <div class="hand-label"><span id="myAvatar" class="my-avatar"></span>我 <span id="myRole"></span> <span id="myCount"></span></div>
+          <div class="my-hand" id="myHand"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 结算 -->
+<div class="modal" id="resultModal" hidden>
+  <div class="modal-card result-card">
+    <div class="result-title" id="resultTitle">胜 利</div>
+    <div class="result-trophy">🏆</div>
+    <div class="result-detail" id="resultDetail"></div>
+    <div class="result-actions">
+      <button class="btn btn-gold" id="btnAgain">再来一局</button>
+      <button class="btn btn-ghost" id="btnBackLobby">返回大厅</button>
+    </div>
+  </div>
+</div>
+
+<!-- 用户中心 -->
+<div class="modal" id="profileModal" hidden>
+  <div class="modal-card profile-card">
+    <div class="modal-head"><h2>用户中心</h2><button class="icon-btn" data-close="profileModal">✕</button></div>
+    <p class="modal-hint">游客身份保存在当前浏览器，战绩会自动保留。</p>
+    <div class="stats-grid" id="profileStats"></div>
+    <div class="profile-row"><span>牌桌角色形象</span><div class="avatar-pick" id="avatarPick"></div></div>
+    <div class="profile-row"><span>背景音乐</span><button class="switch on" type="button" data-audio="music"><i></i><b>开</b></button></div>
+    <div class="profile-row"><span>游戏音效</span><button class="switch on" type="button" data-audio="sfx"><i></i><b>开</b></button></div>
+    <div class="profile-row"><span>牌桌语音</span><button class="switch on" type="button" data-audio="voice"><i></i><b>开</b></button></div>
+    <div class="modal-actions"><button class="btn btn-ghost" data-close="profileModal">关闭</button></div>
+  </div>
+</div>
+
+<!-- 重置战绩确认 -->
+<div class="modal" id="resetModal" hidden>
+  <div class="modal-card confirm-card">
+    <div class="modal-head"><h2>重置战绩</h2><button class="icon-btn" data-close="resetModal">✕</button></div>
+    <p class="modal-hint">确定清空本地的金币、场次、胜率等全部战绩吗？此操作不可撤销。</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close="resetModal">取消</button>
+      <button class="btn btn-gold" id="btnResetConfirm">确定重置</button>
+    </div>
+  </div>
+</div>
+
+<!-- 玩法说明 -->
+<div class="modal" id="rulesModal" hidden>
+  <div class="modal-card rules-card">
+    <div class="modal-head"><h2>玩法说明</h2><button class="icon-btn" data-close="rulesModal">✕</button></div>
+    <div class="rules-body" id="rulesBody"></div>
+    <div class="modal-actions"><button class="btn btn-gold" data-close="rulesModal">知道了</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="rules.js"></script>
+<script src="audio.js"></script>
+<script src="ai.js"></script>
+<script src="game.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
