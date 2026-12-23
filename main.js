@@ -82,6 +82,14 @@
     return map[pattern.type] || '';
   }
 
+  function renderMyMood() {
+    var el = $('myBubble');
+    if (!el) return;
+    var st = avatarState[0];
+    if (st && st.text) { el.textContent = st.text; el.hidden = false; }
+    else el.hidden = true;
+  }
+
   function setMood(seat, mood, text, hot, voiceText, voiceKey) {
     var old = avatarState[seat];
     if (old && old.timer) clearTimeout(old.timer);
@@ -89,11 +97,13 @@
     if (voiceKey) A.sayKey(voiceKey, genderOf(seat), voiceText || text);
     else if (voiceText) A.say(voiceText, genderOf(seat));
     renderSeats();
+    renderMyMood();
     avatarState[seat].timer = setTimeout(function () {
       var cur = avatarState[seat];
       if (cur && cur.mood === mood) {
         avatarState[seat] = { mood: 'idle', text: '', hot: false, timer: null };
         renderSeats();
+        renderMyMood();
       }
     }, 1700);
   }
@@ -103,6 +113,7 @@
       if (avatarState[k] && avatarState[k].timer) clearTimeout(avatarState[k].timer);
     });
     avatarState = {};
+    renderMyMood();
   }
 
   function toast(text) {

@@ -129,6 +129,9 @@ button{font:inherit;cursor:pointer}
 .bubble{position:absolute;left:50%;top:-30px;transform:translateX(-50%);background:#fffdf5;color:#243f2e;border-radius:12px;padding:5px 10px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.35);animation:bubbleIn .22s ease;z-index:9}
 .bubble::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#fffdf5;border-bottom:0}
 .bubble.hot{background:#ffe6b8;color:#7a2f16}
+.my-bubble{left:0;top:-36px;margin-left:0;transform:none;z-index:10;font-size:18px;padding:5px 12px}
+@keyframes myBubbleIn{from{opacity:0;transform:translateY(8px) scale(.8)}to{opacity:1;transform:translateY(0) scale(1)}}
+.my-bubble:not([hidden]){animation:myBubbleIn .22s ease}
 .mood-play{animation:avatarBounce .38s ease}
 .mood-think{animation:avatarThink 1.4s ease-in-out infinite}
 .mood-pass{animation:avatarFade .55s ease}
