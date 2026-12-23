@@ -460,6 +460,8 @@ button{font:inherit;cursor:pointer}
 @media (orientation: portrait) and (max-width: 900px){.emoji-bar{right:8px;bottom:172px;padding:4px;gap:2px}.emoji-bar button{width:28px;height:28px;font-size:16px}}
 @media (orientation: landscape) and (max-height: 560px){.emoji-bar{right:8px;bottom:118px;padding:4px}.emoji-bar button{width:26px;height:26px;font-size:15px}}
 .card-modal{width:min(400px,100%)}
+.share-card{width:min(360px,100%);text-align:center}
+.share-img{width:100%;max-height:60vh;object-fit:contain;border-radius:12px;border:1px solid rgba(245,214,123,.3)}
 .card-mod-body{text-align:center;color:#d6e7dc;font-size:13px;line-height:1.9}
 .card-mod-body .card-avatar{font-size:54px;margin:6px 0}
 .card-mod-body .card-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}

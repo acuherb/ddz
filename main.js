@@ -452,9 +452,10 @@
     g.fillText('金币 ' + (r.deltas[0] >= 0 ? '+' : '') + r.deltas[0], 360, 320);
     g.fillStyle = '#a9c3b3'; g.font = '24px sans-serif';
     g.fillText('斗地主 Web 版 · 战绩分享', 360, 840);
-    var a = document.createElement('a');
-    a.download = 'ddz-result.png'; a.href = c.toDataURL('image/png');
-    a.click(); toast('战绩图已生成');
+    var url = c.toDataURL('image/png');
+    $('shareImg').src = url;
+    $('btnDownload').dataset.href = url;
+    openModal('shareModal');
   }
 
   document.addEventListener('click', function (e) {
@@ -570,6 +571,12 @@
     if (id === 'btnAgain') { closeModal('resultModal'); startGame(game ? game.mode : 'classic'); return; }
     if (id === 'btnBackLobby') { closeModal('resultModal'); showLobby(); return; }
     if (id === 'btnShare') { shareResult(); return; }
+    if (id === 'btnDownload') {
+      var a = document.createElement('a');
+      a.download = 'ddz-result.png'; a.href = $('btnDownload').dataset.href;
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('已开始下载'); return;
+    }
     if (id === 'btnEmoji' && game) {
       var bar = $('emojiBar');
       bar.hidden = !bar.hidden;

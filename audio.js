@@ -134,31 +134,8 @@
     if (fn) try { fn(); } catch (e) {}
   }
 
-  function speakNow(text, gender, onDone) {
-    var done = false;
-    function finish() { if (!done) { done = true; onDone(); } }
-    if (!enabled.voice || !text || !global.speechSynthesis) { finish(); return; }
-    try {
-      var voices = global.speechSynthesis.getVoices() || [];
-      var zh = null;
-      for (var i = 0; i < voices.length; i++) {
-        if (/^zh/i.test(voices[i].lang || '')) { zh = voices[i]; break; }
-      }
-      /* 无中文语音包时不朗读，避免英文语音引擎快速念中文产生怪声。 */
-      if (voices.length && !zh) { finish(); return; }
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'zh-CN';
-      if (zh) u.voice = zh;
-      u.rate = 1.12;
-      u.volume = 0.92;
-      u.pitch = gender === 'female' ? 1.35 : (gender === 'male' ? 0.9 : 1.05);
-      u.onend = finish;
-      u.onerror = finish;
-      global.speechSynthesis.cancel();
-      global.speechSynthesis.speak(u);
-      setTimeout(finish, 2600);
-    } catch (e) { finish(); }
-  }
+  /* 项目自带完整中文语音包，不再用浏览器 TTS，避免英文语音引擎念中文的怪声。 */
+  function speakNow(text, gender, onDone) { onDone(); }
 
   function voiceBusy() { return voicePlaying || voiceQueue.length > 0; }
 
@@ -181,7 +158,7 @@
     a.onerror = function () {
       if (token !== voiceToken) return;
       voicePlayer = null;
-      speakNow(item.fallbackText || item.key, item.gender, finish);
+      finish();
     };
     try {
       a.currentTime = 0;
@@ -211,18 +188,13 @@
     if (global.speechSynthesis) global.speechSynthesis.cancel();
   }
 
-  function sayKey(key, gender, fallbackText) {
+  function sayKey(key, gender) {
     if (!enabled.voice || !key) return;
     var pack = gender === 'female' ? 'vivian' : 'dylan';
     var src = 'assets/audio/voice/' + pack + '/' + key + '.mp3';
-    var a = voiceCache[src];
-    if (!a) {
-      a = new Audio(src);
-      a.preload = 'auto';
-      a.volume = 0.92;
-      voiceCache[src] = a;
-    }
-    enqueueVoice({ kind: 'key', a: a, key: key, fallbackText: fallbackText, gender: gender });
+    var a = new Audio(src);
+    a.volume = 0.92;
+    enqueueVoice({ kind: 'key', a: a, key: key });
   }
 
   /* ---------- 程序生成的循环背景音乐 ---------- */
